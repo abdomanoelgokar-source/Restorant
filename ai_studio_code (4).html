@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم طلبات - القائمة الكاملة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; margin: 0; overflow: hidden; }
+        #splash-page {
+            position: fixed; inset: 0; background: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; transition: 0.8s ease-in-out;
+        }
+        .logo-big { width: 250px; height: auto; margin-bottom: 30px; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .enter-btn {
+            background: #f97316; color: white; padding: 15px 50px;
+            font-size: 1.5rem; font-weight: 900; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+        }
+        #main-site { display: none; opacity: 0; transition: 1s ease-in; }
+        .active-cat { background: #f97316 !important; color: white !important; transform: scale(1.05); }
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
+        @media print { .no-print { display: none !important; } #cart-modal { position: static; display: block; background: white; } }
+        .sidebar-item { transition: 0.3s; border-right: 4px solid transparent; }
+        .sidebar-item:hover { background: #fff7ed; border-right-color: #f97316; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- صفحة الدخول (Splash Screen) -->
+    <div id="splash-page">
+        <!-- لوجو كبير -->
+        <img src="https://cdn-icons-png.flaticon.com/512/732/732217.png" alt="Talabat Logo" class="logo-big">
+        <button onclick="enterSite()" class="enter-btn">دوس هنا للجوعانين 😋</button>
+    </div>
+
+    <!-- الموقع الرئيسي -->
+    <div id="main-site">
+        <!-- Navbar -->
+        <nav class="bg-white shadow-md sticky top-0 z-50 no-print">
+            <div class="container mx-auto px-6 h-20 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <img src="https://cdn-icons-png.flaticon.com/512/732/732217.png" class="w-10 h-10">
+                    <h1 class="text-2xl font-black text-orange-500">طَلَبَات</h1>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="hidden md:block text-right">
+                        <p class="text-[10px] text-gray-400">الدعم الفني المباشر</p>
+                        <a href="tel:01126511633" class="text-orange-600 font-bold">01126511633</a>
+                    </div>
+                    <button onclick="openCart()" class="bg-orange-500 text-white px-6 py-2.5 rounded-2xl font-bold shadow-lg hover:bg-orange-600">
+                        السلة (<span id="cart-count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-8 flex flex-col md:flex-row gap-6">
+            <!-- القائمة الجانبية -->
+            <aside class="w-full md:w-72 no-print">
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 sticky top-28">
+                    <h3 class="text-sm font-bold text-gray-400 mb-4 px-4 uppercase tracking-widest">أقسام المنيو</h3>
+                    <div id="cats-box" class="flex flex-col gap-2">
+                        <!-- الأقسام ستظهر هنا -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- عرض المنتجات -->
+            <main class="flex-1 no-print">
+                <h2 id="current-cat-name" class="text-3xl font-black mb-8 text-gray-800 border-r-8 border-orange-500 pr-4 italic">أشهى المأكولات</h2>
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- المنتجات ستظهر هنا -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- نافذة الفاتورة -->
+    <div id="cart-modal" class="modal-bg p-4">
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 shadow-2xl relative overflow-hidden">
+            <h2 class="text-3xl font-black mb-6 text-center border-b pb-4">فاتورة الحساب 🧾</h2>
+            <div id="invoice-items" class="space-y-3 max-h-[50vh] overflow-y-auto px-2"></div>
+            <div class="mt-8 pt-6 border-t-4 border-double border-gray-200">
+                <div class="flex justify-between text-2xl font-black mb-6">
+                    <span>إجمالي المبلغ:</span>
+                    <span id="total-price" class="text-orange-600">0 ج.م</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="window.print()" class="bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg">طباعة الفاتورة</button>
+                    <button onclick="emptyCart()" class="bg-gray-100 text-gray-400 py-4 rounded-2xl font-bold">تفريغ السلة</button>
+                </div>
+                <button onclick="closeModals()" class="w-full mt-4 text-gray-400 text-sm">إغلاق النافذة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- زر الإدارة -->
+    <button onclick="showAuth()" class="no-print fixed bottom-6 right-6 bg-white border-2 border-orange-500 p-4 rounded-full shadow-2xl z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg>
+    </button>
+
+    <!-- حماية الإدارة -->
+    <div id="auth-modal" class="modal-bg p-4"><div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-xs text-center"><p class="font-bold mb-4">كود الإدارة</p><input type="password" id="pass-input" class="w-full p-4 bg-gray-100 rounded-2xl text-center text-3xl mb-4 outline-none border-2 border-orange-200"><button onclick="loginAdmin()" class="w-full bg-orange-500 text-white py-4 rounded-2xl font-bold">دخول</button></div></div>
+    
+    <!-- لوحة الإدارة -->
+    <div id="admin-panel" class="modal-bg p-4"><div class="bg-white w-full max-w-xl rounded-[2.5rem] p-10 shadow-2xl"><h3 class="text-3xl font-black mb-6">إضافة صنف جديد</h3><div class="space-y-4"><input type="text" id="p-name" placeholder="اسم الوجبة" class="w-full p-4 bg-gray-50 rounded-2xl border-none"><input type="number" id="p-price" placeholder="السعر" class="w-full p-4 bg-gray-50 rounded-2xl border-none"><select id="p-cat" class="w-full p-4 bg-gray-50 rounded-2xl border-none"><option value="بيتزا">بيتزا</option><option value="برجر">برجر</option><option value="مشويات">مشويات</option><option value="بحريات">بحريات</option><option value="حلويات">حلويات</option><option value="مشروبات">مشروبات</option></select><input type="file" id="p-img" class="text-xs"><button onclick="saveNew()" class="w-full bg-green-600 text-white py-5 rounded-2xl font-bold text-xl shadow-lg">حفظ الصنف</button><button onclick="closeModals()" class="w-full text-gray-400">إغلاق</button></div></div></div>
+
+    <script>
+        // قاعدة البيانات الموسعة
+        let db = {
+            "بيتزا": [
+                {name: "بيتزا مارجريتا", price: 120, img: "https://images.unsplash.com/photo-1574071318508-1cdbad80ad38?w=500"},
+                {name: "بيتزا بيبيروني", price: 160, img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500"},
+                {name: "بيتزا مشكل جبن", price: 140, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"}
+            ],
+            "برجر": [
+                {name: "تشيز برجر كلاسيك", price: 95, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"},
+                {name: "برجر دجاج مقرمش", price: 110, img: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?w=500"},
+                {name: "بيج برجر عائلي", price: 190, img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500"}
+            ],
+            "مشويات": [
+                {name: "كيلو كفتة حاتي", price: 480, img: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=500"},
+                {name: "شيش طاووق وجبة", price: 180, img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=500"},
+                {name: "نصف دجاجة مشوية", price: 165, img: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500"}
+            ],
+            "بحريات": [
+                {name: "وجبة سمك فيليه", price: 210, img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500"},
+                {name: "جمبري مقلي جامبو", price: 350, img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500"}
+            ],
+            "حلويات": [
+                {name: "وافل نوتيلا", price: 85, img: "https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?w=500"},
+                {name: "مولتن كيك دافئ", price: 90, img: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=500"},
+                {name: "أرز بلبن بالمكسرات", price: 45, img: "https://images.unsplash.com/photo-1590080876351-941da3579063?w=500"}
+            ],
+            "مشروبات": [
+                {name: "عصير مانجو فريش", price: 55, img: "https://images.unsplash.com/photo-1546173159-315724a31696?w=500"},
+                {name: "بيبسي كانز", price: 25, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500"},
+                {name: "مياه معدنية", price: 10, img: "https://images.unsplash.com/photo-1548919973-5cfe5d4fc474?w=500"}
+            ]
+        };
+
+        let cart = [];
+
+        function enterSite() {
+            const splash = document.getElementById('splash-page');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                document.getElementById('main-site').style.display = 'block';
+                document.body.style.overflow = 'auto';
+                setTimeout(() => document.getElementById('main-site').style.opacity = '1', 50);
+                renderCats();
+            }, 800);
+        }
+
+        function renderCats() {
+            const box = document.getElementById('cats-box');
+            box.innerHTML = "";
+            Object.keys(db).forEach((c, idx) => {
+                const b = document.createElement('button');
+                b.className = "sidebar-item w-full text-right p-4 font-bold text-gray-500 rounded-2xl flex justify-between items-center";
+                b.innerHTML = `<span>${c}</span> <span class="bg-gray-100 text-gray-400 text-[10px] px-2 py-1 rounded-full">${db[c].length}</span>`;
+                b.onclick = () => {
+                    document.querySelectorAll('#cats-box button').forEach(el => el.classList.remove('active-cat'));
+                    b.classList.add('active-cat');
+                    showProducts(c);
+                };
+                box.appendChild(b);
+                if(idx === 0) b.click();
+            });
+        }
+
+        function showProducts(cat) {
+            document.getElementById('current-cat-name').innerText = "قائمة الـ " + cat;
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = "";
+            db[cat].forEach(p => {
+                grid.innerHTML += `
+                <div class="bg-white rounded-[2.5rem] p-3 shadow-sm border border-gray-50 hover:shadow-2xl transition-all duration-500 group">
+                    <div class="h-48 overflow-hidden rounded-[2rem] mb-4">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                    </div>
+                    <div class="px-4 pb-4">
+                        <h4 class="font-bold text-xl mb-1">${p.name}</h4>
+                        <p class="text-orange-600 font-black text-2xl mb-4">${p.price} <small class="text-xs">ج.م</small></p>
+                        <button onclick="buy('${p.name}', ${p.price})" class="w-full bg-gray-900 text-white py-4 rounded-2xl font-bold hover:bg-orange-500 transition-colors shadow-lg">أضف للسلة +</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function buy(n, p) { cart.push({n, p}); document.getElementById('cart-count').innerText = cart.length; updateInvoice(); }
+        function updateInvoice() {
+            const list = document.getElementById('invoice-items');
+            let total = 0; list.innerHTML = "";
+            cart.forEach(item => { total += item.p; list.innerHTML += `<div class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl border border-gray-100"><span class="font-bold">${item.n}</span><span class="text-orange-600 font-black">${item.p} ج.م</span></div>`; });
+            document.getElementById('total-price').innerText = total + " ج.م";
+        }
+        function emptyCart() { cart = []; document.getElementById('cart-count').innerText = "0"; updateInvoice(); closeModals(); }
+        function openCart() { document.getElementById('cart-modal').style.display = 'flex'; }
+        function showAuth() { document.getElementById('auth-modal').style.display = 'flex'; }
+        function loginAdmin() {
+            if(document.getElementById('pass-input').value === "25446") { closeModals(); document.getElementById('admin-panel').style.display = 'flex'; }
+            else alert("خطأ في الكود");
+        }
+        function saveNew() {
+            const n = document.getElementById('p-name').value;
+            const p = parseInt(document.getElementById('p-price').value);
+            const c = document.getElementById('p-cat').value;
+            const file = document.getElementById('p-img').files[0];
+            if(!n || !p) return;
+            const r = new FileReader();
+            r.onload = (e) => { db[c].push({name: n, price: p, img: e.target.result}); renderCats(); closeModals(); };
+            if(file) r.readAsDataURL(file);
+            else { db[c].push({name: n, price: p, img: "https://via.placeholder.com/500"}); renderCats(); closeModals(); }
+        }
+        function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.style.display = 'none'); }
+    </script>
+</body>
+</html>
